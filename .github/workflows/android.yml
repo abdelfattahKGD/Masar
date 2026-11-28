@@ -1,0 +1,36 @@
+name: Android
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Init Android project
+        run: |
+          sdkmanager "ndk;27.0.12077973" "platforms;android-34" "build-tools;34.0.0"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
+          cargo tauri android init
+      - name: Build APK
+        run: cargo tauri android build --apk --target aarch64
+      - name: Sign with a CI debug key (installable APK)
+        run: |
+          APK=$(find src-tauri/gen/android -name "*-unsigned.apk" | head -1)
+          keytool -genkey -v -keystore ci.jks -alias masar -keyalg RSA -keysize 2048 -validity 10000 -storepass masar-ci -keypass masar-ci -dname "CN=Masar"
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks ci.jks --ks-pass pass:masar-ci --out masar.apk "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masar-android
+          path: masar.apk

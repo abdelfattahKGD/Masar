@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>مسار</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0E1726">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<style id="hubkit">/*hubkit*/::selection{background:color-mix(in srgb,var(--hk-a) 40%,transparent)}*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--hk-a) 45%,#667) transparent}
+:focus-visible{outline:2px solid var(--hk-a)!important;outline-offset:2px}
+button,.btn,a{transition:transform .15s,box-shadow .2s,background-color .2s,border-color .2s,color .2s}
+button:not(:disabled):active,.btn:not(:disabled):active{transform:scale(.97)}button:not(:disabled):hover,.btn:not(:disabled):hover{box-shadow:0 6px 18px -8px var(--hk-a)}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--hk-a)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--hk-a) 25%,transparent)}
+body{animation:hkIn .5s both}@keyframes hkIn{from{opacity:0}}@keyframes hkUp{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}:root,[data-theme=dark]{--bg:#0B0E13;--panel:#121821;--panel2:#18202B;--line:#232C38;--line2:#2F3B4A;--text:#E8EDF3;--muted:#8393A5;--accent:#F97316;--on-accent:#1a0d03;--hk-a:#F97316}[data-theme=light]{--accent:#EA6A0A;--on-accent:#fff;--hk-a:#EA6A0A}body{background-image:radial-gradient(900px 420px at 85% -8%,color-mix(in srgb,var(--hk-a) 14%,transparent),transparent),linear-gradient(color-mix(in srgb,var(--hk-a) 5%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--hk-a) 5%,transparent) 1px,transparent 1px)!important;background-size:auto,48px 48px,48px 48px!important;background-attachment:fixed!important}@media print{body{background:#fff!important;animation:none}}</style></head>
+<body>
+<div id="app">
+  <header class="top" id="top"></header>
+  <div class="shell">
+    <aside class="side repos" id="side">
+      <div class="side-head">
+        <div class="search-wrap"><input id="repoSearch" class="input small" type="search" placeholder="دوّر في الـ repos…  (Ctrl+/)" data-i18n-ph="دوّر في الـ repos…  (Ctrl+/)" autocomplete="off"></div>
+        <button id="btnReload" class="icon-btn" title="تحديث القايمة" data-i18n-title="تحديث القايمة"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+        <button id="btnNewRepo" class="icon-btn" title="Repo جديد" data-i18n-title="Repo جديد"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+      </div>
+      <div class="filters" id="repoFilters"></div>
+      <div id="repoList" class="repo-list"></div>
+    </aside>
+    <main class="main">
+      <nav class="tabs" id="tabs"></nav>
+      <section id="view" class="view"></section>
+    </main>
+    <aside class="side blocks" id="blocks"></aside>
+  </div>
+  <footer class="status" id="status"></footer>
+</div>
+<div id="busy" class="busy" hidden><div class="busy-card"><span class="spin"></span><span class="busy-label">استنى شوية…</span></div></div>
+<div id="modals"></div>
+<div id="toasts"></div>
+<input type="file" id="filePick" multiple hidden>
+<input type="file" id="folderPick" webkitdirectory multiple hidden>
+<script src="js/util.js"></script>
+<script src="js/i18n-data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/diff.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/files.js"></script>
+<script src="js/folder-upload.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/native.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/extras2.js"></script>
+<script src="js/views.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

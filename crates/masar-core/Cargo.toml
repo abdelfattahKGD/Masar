@@ -1,0 +1,16 @@
+[package]
+name = "masar-core"
+version = "0.1.0"
+edition = "2021"
+description = "Masar core: folder scanning and GitHub blob upload (no UI dependencies)"
+
+[dependencies]
+ignore = "0.4"
+base64 = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "time", "rt", "macros"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[dev-dependencies]
+tempfile = "3"
