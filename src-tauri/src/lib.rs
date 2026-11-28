@@ -4,6 +4,7 @@ use base64::{engine::general_purpose::STANDARD, Engine as _};
 use masar_core::{scan, upload};
 use std::path::PathBuf;
 use tauri::State;
+#[cfg(desktop)]
 use tauri_plugin_dialog::DialogExt;
 
 struct Http(reqwest::Client);
@@ -16,6 +17,14 @@ struct ScanArgs {
 }
 
 /// بيفتح ديالوج اختيار فولدر حقيقي ويمسحه. بيرجّع null لو المستخدم لغى.
+/// (ديسكتوب بس. على الأندرويد الدالة دي مش موجودة في Tauri، فبنرجّع UNSUPPORTED والواجهة بتكمّل بالطريقة العادية)
+#[cfg(mobile)]
+#[tauri::command]
+async fn pick_and_scan_folder(_args: Option<ScanArgs>) -> Result<Option<scan::ScanResult>, String> {
+    Err("UNSUPPORTED".into())
+}
+
+#[cfg(desktop)]
 #[tauri::command]
 async fn pick_and_scan_folder(app: tauri::AppHandle, args: Option<ScanArgs>) -> Result<Option<scan::ScanResult>, String> {
     let picked = tauri::async_runtime::spawn_blocking(move || app.dialog().file().blocking_pick_folder())

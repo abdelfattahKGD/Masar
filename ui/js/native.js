@@ -6,6 +6,7 @@
 
 const NATIVE = !!(window.__TAURI__ && window.__TAURI__.core);
 const nativeInvoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
+const webUploadFolder = window.doUploadFolder; // الطريقة العادية (المتصفح) كبديل
 const nativeReadB64 = abs => nativeInvoke('read_local_file', { abs });
 
 Object.assign(EN_DICT, {
@@ -37,7 +38,9 @@ async function nativeUploadLocal(changes, say) {
 
 async function nativeUploadFolder() {
   if (!needPush()) return;
-  const res = await nativeInvoke('pick_and_scan_folder', {});
+  let res;
+  try { res = await nativeInvoke('pick_and_scan_folder', {}); }
+  catch (e) { if (String(e) === 'UNSUPPORTED') return webUploadFolder(); throw e; }
   if (!res) return;
   const items = res.files.map(f => ({ file: { size: f.size }, path: f.path, local: f.abs }));
   if (!items.length) { toast('مجلد فاضي أو كله ملفات مستثناة.', 'err'); return; }

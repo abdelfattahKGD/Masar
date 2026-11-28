@@ -32,16 +32,28 @@ jobs:
         run: cargo tauri android init
       - name: Build APK
         run: cargo tauri android build --apk --target aarch64
-      - name: Align and sign (CI key, installable APK)
+      - name: Align and sign
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           BT="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           APK=$(find src-tauri/gen/android -name "*-unsigned.apk" | head -1)
           echo "Unsigned APK: $APK"
           "$BT/zipalign" -p -f 4 "$APK" aligned.apk
-          keytool -genkey -keystore ci.jks -alias masar -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass masar-ci -keypass masar-ci -dname "CN=Masar"
-          "$BT/apksigner" sign --ks ci.jks --ks-pass pass:masar-ci --out masar.apk aligned.apk
-          "$BT/apksigner" verify masar.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "Signing with the permanent release key"
+            echo "$KEYSTORE_B64" | base64 -d > release.jks
+            KS=release.jks; ALIAS="$KEY_ALIAS"; PASS="$KEY_PASSWORD"
+          else
+            echo "::warning::No KEYSTORE_B64 secret, using a throwaway key. Updates will NOT install over older versions."
+            KS=ci.jks; ALIAS=masar; PASS=masar-ci
+            keytool -genkey -keystore "$KS" -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Masar"
+          fi
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --out masar.apk aligned.apk
+          "$BT/apksigner" verify --print-certs masar.apk | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: masar-android
