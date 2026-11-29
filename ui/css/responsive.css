@@ -1,0 +1,88 @@
+/* ===== التجاوب مع كل الشاشات (ملف منفصل، بيتحمّل آخر واحد) =====
+   الفكرة: فوق 860px الشكل زي ما هو (3 أعمدة). تحت كده القايمتين الجانبيتين
+   بقوا أدراج (Drawers) بتتفتح من شريط تنقّل سفلي، والباقي بيتحوّل لعمود واحد. */
+
+.top-repo { display: contents; }
+.bnav, .drawer-scrim { display: none; }
+:root { --bn-h: 58px; }
+
+@media (max-width: 860px) {
+  html, body { height: 100%; }
+  #app {
+    height: 100vh; height: 100dvh;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .shell { grid-template-columns: minmax(0, 1fr); position: relative; }
+
+  /* الأدراج */
+  .side, .shell > .side.repos {
+    display: flex !important; position: fixed; z-index: 40;
+    top: env(safe-area-inset-top, 0px); bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px));
+    width: min(88vw, 360px); max-width: 100vw; border: 0;
+    box-shadow: 0 0 40px rgba(0, 0, 0, .5); transition: transform .22s ease;
+  }
+  .side.repos { inset-inline-start: 0; }
+  .side.blocks { inset-inline-end: 0; }
+  [dir="rtl"] .side.repos { transform: translateX(105%); }
+  [dir="rtl"] .side.blocks { transform: translateX(-105%); }
+  [dir="ltr"] .side.repos { transform: translateX(-105%); }
+  [dir="ltr"] .side.blocks { transform: translateX(105%); }
+  .shell.open-repos .side.repos, .shell.open-tools .side.blocks { transform: none; }
+  .drawer-scrim { position: fixed; inset: 0; z-index: 35; background: rgba(5, 10, 20, .55); }
+  .drawer-scrim:not([hidden]) { display: block; }
+
+  /* شريط التنقل السفلي */
+  .bnav {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    height: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--panel); border-top: 1px solid var(--line); z-index: 45;
+  }
+  .bnav[hidden] { display: none; }
+  .bnav button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    background: none; border: 0; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 700;
+  }
+  .bnav button.on { color: var(--hk-a, var(--text)); }
+  .bnav button.on .ico { transform: translateY(-1px) scale(1.08); }
+
+  /* الشريط العلوي: صفّين (الأول للتطبيق، التاني للـ repo) */
+  .top { flex-wrap: wrap; row-gap: 4px; padding: 6px 10px; gap: 6px; }
+  .top-repo { display: flex; order: 9; flex: 1 0 100%; align-items: center; gap: 6px; min-width: 0; padding-bottom: 2px; }
+  .top-repo .repo-crumb { flex: 1; min-width: 0; overflow: hidden; }
+  .top-repo .rc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top-repo .branch-btn { max-width: 42vw; flex: 0 1 auto; }
+  .top-repo .branch-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .uc-n { display: none; } .user-chip { padding: 3px; }
+  .hide-s { display: none; }
+
+  /* المحتوى */
+  .view { padding: 12px 12px 28px; }
+  .tabs { padding: 8px 8px 0; }
+  .status { display: none; }
+  #toasts { inset-inline: 12px; max-width: none; bottom: calc(var(--bn-h) + 12px + env(safe-area-inset-bottom, 0px)); }
+
+  /* النوافذ كـ Bottom Sheet */
+  .overlay { padding: 0; place-items: end center; }
+  .modal, .modal.wide { width: 100%; max-width: 100%; max-height: 92vh; max-height: 92dvh; border-radius: 18px 18px 0 0; }
+  .modal.palette { align-self: start; border-radius: 0 0 18px 18px; }
+  .modal-foot { flex-wrap: wrap; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .modal-body { padding: 14px; }
+
+  input, select, textarea, .input { font-size: 16px; }
+  .tiles { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .brand-name { font-size: 18px; }
+  .view { padding: 10px 10px 24px; }
+}
+
+/* الأصابع: أهداف لمس أكبر */
+@media (pointer: coarse) {
+  .icon-btn { min-width: 40px; min-height: 40px; }
+  .btn { min-height: 40px; }
+  .tab { min-height: 40px; }
+}
+/* موبايل بالعرض (ارتفاع قليل) */
+@media (max-width: 860px) and (max-height: 480px) { :root { --bn-h: 46px; } .bnav button { flex-direction: row; gap: 6px; } }

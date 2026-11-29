@@ -25,19 +25,21 @@ function renderHeader() {
   top.append(logo);
   if (S.repo && S.page === 'repo') {
     const r = S.repo;
-    top.append(h('div', { class: 'repo-crumb' },
+    const tr = h('div', { class: 'top-repo' });
+    tr.append(h('div', { class: 'repo-crumb' },
       avatarEl(r.owner?.avatar_url, r.owner?.login, 22),
       h('span', { class: 'rc-name', dir: 'ltr' }, h('span', { class: 'rc-owner' }, r.owner.login + ' / '), r.name),
       r.private ? h('span', { class: 'chip', title: 'خاص' }, ico('lock', 12)) : null,
       r.fork ? h('span', { class: 'chip', title: 'Fork من ' + (r.parent?.full_name || '') }, ico('fork', 12), 'Fork') : null,
       !canPush() ? h('span', { class: 'chip ro', title: 'قراءة فقط' }, 'قراءة فقط') : null));
     const brBtn = h('button', { class: 'branch-btn', title: 'تحويل الفرع', onclick: () => openBranchMenu(brBtn) }, ico('branch', 15), h('span', { dir: 'ltr' }, S.branch || '—'), ico('chevD', 14));
-    top.append(brBtn);
-    top.append(h('button', { class: 'icon-btn' + (S.starred ? ' on' : ''), title: S.starred ? 'شيل من المفضلة' : 'ضيف للمفضلة', onclick: toggleStar }, ico('star', 17)));
-    top.append(h('button', { class: 'icon-btn', title: 'تحديث من GitHub (Pull)', onclick: () => reloadRepo() }, ico('refresh', 17)));
+    tr.append(brBtn);
+    tr.append(h('button', { class: 'icon-btn' + (S.starred ? ' on' : ''), title: S.starred ? 'شيل من المفضلة' : 'ضيف للمفضلة', onclick: toggleStar }, ico('star', 17)));
+    tr.append(h('button', { class: 'icon-btn', title: 'تحديث من GitHub (Pull)', onclick: () => reloadRepo() }, ico('refresh', 17)));
+      top.append(tr);
   }
   top.append(h('span', { class: 'grow' }));
-  if (S.token) top.append(h('button', { class: 'btn small ghost', onclick: openExplore }, ico('search', 15), 'استكشاف'));
+  if (S.token) top.append(h('button', { class: 'btn small ghost', onclick: openExplore }, ico('search', 15), h('span', { class: 'hide-s' }, 'استكشاف')));
   top.append(h('button', { class: 'btn small ghost lang-btn', title: 'Language / اللغة', onclick: toggleLang }, LANG === 'ar' ? 'EN' : 'ع'));
   top.append(h('button', { class: 'icon-btn', title: 'الوضع الداكن / الفاتح', onclick: () => { const cur = document.documentElement.dataset.theme; S.prefs.theme = cur === 'dark' ? 'light' : 'dark'; savePrefs(); applyTheme(); renderHeader(); } }, ico(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', 17)));
   if (S.me) top.append(h('button', { class: 'user-chip' + (S.page === 'settings' ? ' on' : ''), title: 'الإعدادات', onclick: () => { S.page = 'settings'; renderAll(); } }, avatarEl(S.me.avatar_url, S.me.name || S.me.login, 28), h('span', { class: 'uc-n' }, h('b', { dir: 'auto' }, S.me.name || S.me.login), h('small', { dir: 'ltr' }, '@' + S.me.login)), ico('sliders', 15)));
