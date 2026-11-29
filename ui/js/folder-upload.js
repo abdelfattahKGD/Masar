@@ -65,5 +65,6 @@ async function previewUploads(items, dir) {
   if (nmCount && v.nm) list = list.filter(i => !hasNM(i.path));
   if (single && v.where === 'flat') list = list.map(i => ({ file: i.file, path: i.path.slice(single.length + 1), local: i.local }));
   if (!list.length) { toast('مجلد فاضي أو كله ملفات مستثناة.', 'err'); return null; }
+  list.root = (single && v.where !== 'flat') ? joinPath(dir, single) : dir; // جذر الفولدر المرفوع (لاكتشاف الملفات المحذوفة)
   return list;
 }

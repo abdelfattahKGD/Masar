@@ -350,7 +350,12 @@ async function changeDiffEl(c, kind) {
   if (kind !== 'del') {
     if (c.text != null) newText = c.text;
     else if (c.b64) { const bytes = b64ToBytes(c.b64); if (!looksText(bytes)) { wrap.append(h('div', { class: 'diff-note' }, `ملف ثنائي (${fmtSize(bytes.length)}).`)); return wrap; } newText = bytesToText(bytes); }
-    else if (c.local) { wrap.append(h('div', { class: 'diff-note' }, `ملف من جهازك (${fmtSize(c.size || 0)}).`)); return wrap; }
+    else if (c.local) {
+      if ((c.size || 0) > 1e6) { wrap.append(h('div', { class: 'diff-note' }, `ملف كبير من جهازك (${fmtSize(c.size)}).`)); return wrap; }
+      const bytes = b64ToBytes(await nativeReadB64(c.local));
+      if (!looksText(bytes)) { wrap.append(h('div', { class: 'diff-note' }, `ملف ثنائي (${fmtSize(bytes.length)}).`)); return wrap; }
+      newText = bytesToText(bytes);
+    }
     else if (c.sha) { const b = await getBlob(c.sha); newText = b.text ?? ''; }
   }
   const r = renderOps(diffLines(splitLines(oldText), splitLines(newText)));
